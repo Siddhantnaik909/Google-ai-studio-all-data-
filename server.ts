@@ -44,6 +44,50 @@ function isGeminiConfigured(): boolean {
   return Boolean(key && key !== 'MY_GEMINI_API_KEY');
 }
 
+function buildAsciiFolderTree(filePaths: string[], maxEntries = 45): string {
+  interface TreeNode {
+    children: Map<string, TreeNode>;
+    isFile: boolean;
+  }
+  const root: TreeNode = { children: new Map(), isFile: false };
+  const sorted = [...filePaths].sort((a, b) => a.localeCompare(b)).slice(0, maxEntries);
+
+  for (const rawPath of sorted) {
+    const parts = rawPath.split('/').filter(Boolean);
+    let curr = root;
+    parts.forEach((part, idx) => {
+      if (!curr.children.has(part)) {
+        curr.children.set(part, { children: new Map(), isFile: idx === parts.length - 1 });
+      }
+      curr = curr.children.get(part)!;
+    });
+  }
+
+  const lines: string[] = ['.'];
+  const render = (node: TreeNode, prefix: string) => {
+    const entries = [...node.children.entries()].sort((a, b) => {
+      const aDir = a[1].children.size > 0 && !a[1].isFile;
+      const bDir = b[1].children.size > 0 && !b[1].isFile;
+      if (aDir !== bDir) return aDir ? -1 : 1;
+      return a[0].localeCompare(b[0]);
+    });
+    entries.forEach(([name, child], idx) => {
+      const isLast = idx === entries.length - 1;
+      const branch = isLast ? '└── ' : '├── ';
+      const suffix = child.children.size > 0 && !child.isFile ? '/' : '';
+      lines.push(`${prefix}${branch}${name}${suffix}`);
+      if (child.children.size > 0) {
+        render(child, prefix + (isLast ? '    ' : '│   '));
+      }
+    });
+  };
+  render(root, '');
+  if (filePaths.length > maxEntries) {
+    lines.push(`└── ... (+${filePaths.length - maxEntries} more files)`);
+  }
+  return lines.join('\n');
+}
+
 function buildDeterministicReadme(input: {
   projectName: string;
   accountLabel: string;
@@ -51,23 +95,37 @@ function buildDeterministicReadme(input: {
   manifestExcerpt?: string;
   filePaths: string[];
 }): string {
-  const topFiles = input.filePaths.slice(0, 24);
-  let depsSection = '- See project files for package dependencies.';
-  let scriptsSection = 'npm install\nnpm run dev';
+  const folderTree = buildAsciiFolderTree(input.filePaths);
+  let depsRows = '| *(none detected)* | — |';
+  let scriptsRows = '| `npm run dev` | Start local development server |\n| `npm run build` | Build production bundle |';
+  let installSnippet = 'npm install\nnpm run dev';
+  let depCount = 0;
+
   if (input.manifestExcerpt) {
     try {
       const pkg = JSON.parse(input.manifestExcerpt) as {
         dependencies?: Record<string, string>;
         scripts?: Record<string, string>;
       };
-      const depNames = Object.keys(pkg.dependencies ?? {});
-      if (depNames.length > 0) {
-        depsSection = depNames.map((d) => `- \`${d}\` (${pkg.dependencies?.[d]})`).join('\n');
+      const depEntries = Object.entries(pkg.dependencies ?? {});
+      depCount = depEntries.length;
+      if (depEntries.length > 0) {
+        depsRows = depEntries
+          .slice(0, 16)
+          .map(([d, v]) => `| \`${d}\` | \`${v}\` |`)
+          .join('\n');
+      }
+      const scriptEntries = Object.entries(pkg.scripts ?? {});
+      if (scriptEntries.length > 0) {
+        scriptsRows = scriptEntries
+          .slice(0, 10)
+          .map(([k, cmd]) => `| \`npm run ${k}\` | \`${cmd}\` |`)
+          .join('\n');
       }
       if (pkg.scripts?.dev) {
-        scriptsSection = `npm install\nnpm run dev`;
+        installSnippet = 'npm install\nnpm run dev';
       } else if (pkg.scripts?.start) {
-        scriptsSection = `npm install\nnpm start`;
+        installSnippet = 'npm install\nnpm start';
       }
     } catch {
       // keep default sections when manifest isn't JSON
@@ -75,38 +133,67 @@ function buildDeterministicReadme(input: {
   }
 
   return [
+    `<div align="center">`,
+    '',
     `# ${input.projectName}`,
     '',
-    `> Collected from Google AI Studio workspace account **${input.accountLabel}** (${input.framework}).`,
+    `**${input.framework}** • Collected from Google AI Studio workspace **${input.accountLabel}**`,
     '',
-    '## Overview',
+    `</div>`,
     '',
-    `This project uses **${input.framework}** and contains ${input.filePaths.length} tracked files.`,
+    '---',
     '',
-    '## Project Files',
+    '## Overview & Snapshot',
     '',
-    ...topFiles.map((p) => `- \`${p}\``),
-    input.filePaths.length > topFiles.length
-      ? `- _...and ${input.filePaths.length - topFiles.length} more files_`
-      : '',
+    '| Property | Value | Role |',
+    '| --- | --- | --- |',
+    `| **Framework** | \`${input.framework}\` | Primary runtime / UI stack |`,
+    `| **Workspace Account** | ${input.accountLabel} | Source Google AI Studio workspace |`,
+    `| **Tracked Files** | ${input.filePaths.length} files | Captured project snapshot |`,
+    `| **Dependencies** | ${depCount} packages | Declared in manifest |`,
     '',
-    '## Dependencies',
+    '## Folder & File Structure',
     '',
-    depsSection,
+    '```text',
+    folderTree,
+    '```',
+    '',
+    '## Dependencies & Scripts',
+    '',
+    '<table width="100%">',
+    '<tr>',
+    '<td width="50%" valign="top">',
+    '',
+    '### Packages',
+    '',
+    '| Package | Version |',
+    '| --- | --- |',
+    depsRows,
+    '',
+    '</td>',
+    '<td width="50%" valign="top">',
+    '',
+    '### Commands',
+    '',
+    '| Script | Command |',
+    '| --- | --- |',
+    scriptsRows,
+    '',
+    '</td>',
+    '</tr>',
+    '</table>',
     '',
     '## Local Setup',
     '',
     '```bash',
-    scriptsSection,
+    installSnippet,
     '```',
     '',
     '## Environment Variables',
     '',
-    '- Configure any required runtime secrets (such as `GEMINI_API_KEY`) in your local `.env` or hosting environment before starting.',
+    '- Configure any required runtime secrets (such as `GEMINI_API_KEY`) in `.env` or your hosting dashboard before starting.',
     '',
-  ]
-    .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
-    .join('\n');
+  ].join('\n');
 }
 
 async function startServer() {
@@ -410,11 +497,12 @@ async function startServer() {
 
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
-        contents: `Generate a clear, accurate, production-ready README.md for this project using ONLY facts observable in the payload:\n\n${payload}`,
+        contents: `Generate a visually structured, production-ready README.md for this project using ONLY facts observable in the payload:\n\n${payload}`,
         config: {
           systemInstruction:
-            'You are a senior developer documentation writer generating a clean README.md. ' +
-            'Include sections for Overview, Key Features, Tech Stack, Project Structure, Local Setup & Commands, Environment Variables, and Deployment Notes only when grounded in the provided manifest, file paths, or source excerpts. ' +
+            'You are a senior developer documentation designer writing a clean, scannable README.md. ' +
+            'Use polished GitHub-compatible layout formatting: centered header/badges, multi-column comparison or feature tables (Markdown tables or clean HTML <table width="100%"> columns), ' +
+            'an indented ASCII folder & file structure tree grounded in filePaths, a clear Tech Stack & Dependencies table, Local Setup & Commands, Environment Variables, and Deployment Notes when grounded in the payload. ' +
             'Never invent API keys, fake URLs, or nonexistent npm scripts. Return raw Markdown in readmeContent and a 1-sentence explanation in summary.',
           responseMimeType: 'application/json',
           responseSchema: {

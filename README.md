@@ -1,145 +1,322 @@
-# AI Studio Project Collector
+<div align="center">
 
-Organize, inspect, compare, edit, sync, and back up your Google AI Studio Build projects across multiple Google accounts in a single Cloud White & Sky Blue workspace.
+<img src="./public/logo.svg" alt="AI Studio Project Collector Logo" width="76" height="76" />
 
----
+<br /><br />
 
-## How Collection Works (Quick Start)
+<img src="./docs/assets/hero-banner.svg" alt="AI Studio Project Collector Animated Hero Banner" width="100%" />
 
-Google AI Studio Build does **not** expose a public API or OAuth scope for third-party web applications to read or export Build projects directly on sign-in. Signing in with Google verifies your account identity, unlocks cross-device Cloud Firestore sync, and enables Google Drive integration.
+<br />
 
-Bring projects into the collector using any of these workflows:
+[![React 19](https://img.shields.io/badge/React-19-0ea5e9?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-0277b5?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Firebase Firestore](https://img.shields.io/badge/Firebase-Auth_%26_Firestore-22984b?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
+[![Google Drive](https://img.shields.io/badge/Google_Drive-Picker_%26_Backup-f96714?style=for-the-badge&logo=googledrive&logoColor=white)](https://developers.google.com/drive)
+[![Gemini AI](https://img.shields.io/badge/Gemini_AI-Edits_%26_README-ecc01a?style=for-the-badge&logo=googlegemini&logoColor=0c1d2e)](https://ai.google.dev/)
 
-1. **Import Project ZIPs (Primary):** In Google AI Studio, open a Build project and click **Code → Export → Download as .zip file**, then drop one or multiple `.zip` archives into **Import project ZIPs** on the Dashboard.
-2. **Import from Google Drive:** Pick exported `.zip` files directly from Google Drive using the **Google Drive Picker** without downloading them locally first.
-3. **Linked GitHub Repositories:** Push your AI Studio project to GitHub, connect `owner/repo` in the **Sync** page, and run one-click or scheduled **Refresh linked projects** checks.
+<p>
+  <a href="#-how-collection-works">Workflows</a> •
+  <a href="#-architecture-pipeline">Pipeline</a> •
+  <a href="#-capabilities-overview">Capabilities</a> •
+  <a href="#-folder--file-structure">Folder Structure</a> •
+  <a href="#-design-palette">Color System</a> •
+  <a href="#-local-development--api">Local Setup</a> •
+  <a href="#-free-cloud-deployment">Free Deploy</a>
+</p>
 
----
-
-## Key Features
-
-- **Multi-Account Google Sign-In & Separation**
-  - Sign in via Firebase Auth (`select_account` picker), switch accounts, and explicitly link multiple Google accounts (`Personal`, `Work`, secondary accounts) under verified Google Account IDs (`sub`).
-  - Same-name projects under different accounts remain strictly separated, while also supporting offline local account labels.
-- **Batch ZIP Importer, Deduplication & Version History**
-  - Drop multiple `.zip` archives at once, assign a batch target account, override per-file accounts, track individual failures, and confirm ambiguous matches before creating a new version (`v1`, `v2`, ...) or new project.
-  - SHA-256 content hashing avoids duplicate versions on unchanged imports and highlights exact or related matches across accounts.
-- **Google Drive Picker & Confirmed Backups**
-  - Import `.zip` files directly from Google Drive (`drive.metadata.readonly` / `drive.file`).
-  - Save combined AI-ready archive backups into the `AI Studio Collector Backups` Drive folder behind an explicit confirmation modal (`DriveBackupConfirmModal`) displaying account email, filename, project count, and archive size.
-- **Cross-Device Firebase Cloud Sync + Offline-First IndexedDB**
-  - Full project file blobs and attachments stay local in **IndexedDB** (`ai_studio_project_collector_v1`).
-  - Account labels, project catalog metadata, version history, active text drafts (size-bounded), GitHub mappings, preferences, and activity logs sync across devices via **Cloud Firestore** under `users/{uid}/...` protected by verified-owner `firestore.rules`.
-- **In-App Code Editor, AI Edits & AI README Generator**
-  - Browse nested file trees, edit source/config/Markdown files with autosaved drafts, preview or replace binary assets, compare version diffs, restore individual files from older versions, or use **Edit with AI** (`POST /api/gemini/edit-file`).
-  - Generate grounded project `README.md` drafts from manifests and source excerpts (`POST /api/gemini/generate-readme`, powered by Gemini when `GEMINI_API_KEY` is set or structured local synthesis otherwise) and review a line-by-line diff before applying to your draft.
-- **GitHub Sync Bridge & Combined AI-Ready Export (`AI_Studio_Projects.zip`)**
-  - Push local edits back to a linked GitHub repository after reviewing diffs, then pull inside Google AI Studio and click **Confirm AI Studio Pull Verified**.
-  - Export selected projects or all accounts together into `AI_Studio_Projects.zip` with `PROJECT_INDEX.md`, `CAPTURE_REPORT.md`, `manifest.json`, `AI_HANDOFF.md`, and automated secret/cache filtering (`.env`, credentials, `node_modules`, `.git`).
-- **Light & Dark Workspace Themes**
-  - Crisp **Cloud White** and **Sky Blue** light mode plus deep night-sky dark mode, paired with semantic **Mandarin Orange** (Google Drive & AI actions), **Forest Green** (verified sync), **Crest Yellow** (active drafts & pending pulls), and **Scarlet Red** (conflicts & errors).
+</div>
 
 ---
 
-## Tech Stack
+## ⚡ How Collection Works
 
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), JSZip, Lucide Icons, Firebase Web SDK (Auth + Firestore), Google Picker API
-- **Backend (`server.ts`):** Express API serving `/api/*` alongside Vite middleware in development or static `dist/` in production, plus `@google/genai` for optional Gemini enrichment
+<table width="100%">
+<tr>
+<td width="50%" valign="top">
+
+### Why ZIP + Drive + GitHub Bridge?
+Google AI Studio Build does **not** expose a public API or OAuth scope for third-party apps to read Build projects automatically upon sign-in.
+
+Signing in with Google verifies your account identity (`sub`), isolates projects cleanly per account, and unlocks **Cloud Firestore sync** plus **Google Drive Picker & Backups**.
+
+1. **Import Project ZIPs:** Click **Code → Export → Download as .zip file** in AI Studio, then drop files into the header **Import project ZIPs** button or **Dashboard**.
+2. **Import from Google Drive:** Pick exported `.zip` archives straight from Drive using the integrated Google Picker.
+3. **Linked GitHub Repos:** Connect `owner/repo` on **Sync**, inspect remote changes, push edits back, and confirm AI Studio pulls.
+
+</td>
+<td width="50%" valign="top">
+
+### Workspace Controls at a Glance
+| Control | Where | Action |
+| --- | --- | --- |
+| **Account Switcher** | Top Header | Switch active Google or offline account in 1 click |
+| **Import project ZIPs** | Top Header | Launch multi-ZIP OS picker from any screen |
+| **KPI Cards** | Dashboard | Jump straight to Accounts, Library, Sync, or Cloud |
+| **Workspace Toggles** | Settings | Show or hide GitHub, AI, and Advanced UI panels |
+| **Edit with AI / README** | Editor | Propose file diffs or synthesize `README.md` drafts |
+| **Drive Backup Modal** | Sync / Exports | Confirm destination email, size, and count before upload |
+
+</td>
+</tr>
+</table>
 
 ---
 
-## Project Structure
+## 🔄 Architecture Pipeline
+
+<div align="center">
+  <img src="./docs/assets/architecture-flow.svg" alt="Animated 4-Stage Collector Pipeline: Ingest, IndexedDB and Dedupe, Studio and Gemini AI, Sync and Archive" width="100%" />
+</div>
+
+---
+
+## 🧩 Capabilities Overview
+
+<table width="100%">
+<tr>
+<td width="33.3%" valign="top">
+
+### 1. Accounts & Batch Ingest
+- **Multi-Account Separation** via Firebase Auth (`select_account` prompt) and verified Google Account `sub` IDs.
+- **Offline Account Labels** for quick local organization without sign-in.
+- **Batch ZIP Importer** with per-file target account overrides and failure tracking.
+- **SHA-256 Deduplication** prevents duplicate snapshots while resolving ambiguous updates via **Match Confirm**.
+
+</td>
+<td width="33.3%" valign="top">
+
+### 2. Code Studio & Gemini AI
+- **Nested File Tree Editor** with configurable tab indentation, autosaved drafts, and binary asset preview/replace.
+- **Version Diff & Restore** (`CompareModal`) comparing any snapshot `v1..vn` and restoring individual files.
+- **Edit with AI** (`POST /api/gemini/edit-file`) with line-by-line review before applying.
+- **AI README Generator** (`POST /api/gemini/generate-readme`) with Gemini synthesis + deterministic fallback.
+
+</td>
+<td width="33.3%" valign="top">
+
+### 3. Sync, Drive & Exports
+- **Cross-Device Cloud Sync** via Cloud Firestore (`users/{uid}/...`) paired with offline-first **IndexedDB** (`ai_studio_project_collector_v1`).
+- **Google Drive Integration** (`drive.file`, `drive.metadata.readonly`) for direct ZIP import and confirmed backups.
+- **GitHub Bridge** (`PublishModal`) with commit diff review and AI Studio pull verification tracking.
+- **AI-Ready Bundle** (`AI_Studio_Projects.zip`) with `PROJECT_INDEX.md`, `AI_HANDOFF.md`, and secret redaction.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📁 Folder & File Structure
+
+<table width="100%">
+<tr>
+<td width="46%" valign="top">
+
+### Directory Tree
 
 ```text
-.
-├── server.ts                  # Express server (port 3000 default), Gemini endpoints, Vite/static serving
-├── index.html                 # App entry point, fonts, metadata
-├── render.yaml                # Free Render Web Service deployment blueprint
-├── firebase-blueprint.json    # Firestore schema blueprint
-├── firestore.rules            # Owner-verified Firestore security rules
-└── src/
-    ├── App.tsx                # Workspace shell, Auth/Cloud Sync orchestration, modals
-    ├── index.css              # Tailwind v4 theme palette & base contrast styles
-    ├── types.ts               # Shared TypeScript models
-    ├── components/            # Dashboard, Accounts, Projects, ProjectEditor, Sync, Activity, Exports, Settings, Modals
-    └── lib/                   # IndexedDB store, Cloud Firestore sync, ZIP parser/exporter, GitHub sync, Google Auth/Drive
+ai-studio-project-collector/
+├── docs/
+│   └── assets/
+│       ├── hero-banner.svg          # Animated README hero
+│       └── architecture-flow.svg    # Animated 4-stage pipeline
+├── public/
+│   └── logo.svg                     # App icon & browser favicon
+├── src/
+│   ├── components/
+│   │   ├── AccountsView.tsx         # Google OAuth & local labels
+│   │   ├── ActivityView.tsx         # Import/sync audit log
+│   │   ├── BrandLogo.tsx            # Vector workspace brand mark
+│   │   ├── CompareModal.tsx         # Side-by-side version diff
+│   │   ├── DashboardView.tsx        # KPIs, dropzone, quick start
+│   │   ├── DriveBackupConfirmModal.tsx
+│   │   ├── ExportView.tsx           # Bundle & Gemini summaries
+│   │   ├── ProjectEditor.tsx        # Tree, editor, AI & restore
+│   │   ├── ProjectsView.tsx         # Library search & versions
+│   │   ├── PublishModal.tsx         # GitHub push diff modal
+│   │   ├── ReadmeGeneratorModal.tsx # AI README diff modal
+│   │   ├── SettingsView.tsx         # 4-tab workspace controls
+│   │   └── SyncView.tsx             # Cloud, Drive & GitHub bridge
+│   ├── lib/
+│   │   ├── captureEngine.ts         # Batch ZIP import pipeline
+│   │   ├── cloudSync.ts             # Firestore client sync
+│   │   ├── db.ts                    # IndexedDB store & blobs
+│   │   ├── editorUtils.ts           # Line diff & draft helpers
+│   │   ├── exporter.ts              # AI_Studio_Projects.zip builder
+│   │   ├── githubSync.ts            # GitHub REST fetch & push
+│   │   ├── googleAuth.ts            # Firebase Auth + OAuth tokens
+│   │   ├── googleDrive.ts           # Drive Picker & backup upload
+│   │   ├── importMatcher.ts         # Similarity & match resolver
+│   │   ├── safety.ts                # Secret & cache file filters
+│   │   ├── versions.ts              # Version & projectKey helpers
+│   │   └── zipProcessor.ts          # JSZip parse & SHA-256 hash
+│   ├── App.tsx                      # Workspace shell & routing
+│   ├── index.css                    # Tailwind v4 theme palette
+│   ├── main.tsx                     # React 19 entry point
+│   └── types.ts                     # Shared TypeScript contracts
+├── server.ts                        # Express API + Vite/static host
+├── render.yaml                      # Free Render web service config
+├── firebase-blueprint.json          # Firestore schema blueprint
+├── firebase-applet-config.json      # Firebase project binding
+├── firestore.rules                  # Verified-owner security rules
+├── security_spec.md                 # Security design specification
+├── .env.example                     # Server env template
+├── index.html                       # Document metadata & fonts
+├── metadata.json                    # App capability manifest
+├── package.json                     # Scripts & dependencies
+├── tsconfig.json                    # TypeScript configuration
+└── vite.config.ts                   # Vite 8 + Tailwind v4 config
 ```
+
+</td>
+<td width="54%" valign="top">
+
+### Layer & Module Guide
+
+| Layer | Responsibility |
+| --- | --- |
+| **`server.ts`** | Express server on `PORT` (`3000` default) serving `/api/health`, `/api/gemini/*`, Vite middleware in dev, and `dist/` in prod. |
+| **`src/App.tsx`** | Orchestrates navigation, active account selection, header ZIP import, Firebase auth state, and cloud sync hydration. |
+| **`SettingsView`** | Organized into 4 sub-tabs: **General & Controls** (live feature toggles), **Editor & Exports**, **Sync & Hosting Setup**, and **Storage & Backup**. |
+| **`ProjectEditor`** | Multi-file tree explorer, autosave drafts, version switcher, binary replacement, **Edit with AI**, and **Generate README**. |
+| **`SyncView`** | Unified **Cloud Firestore** status, **Google Drive Picker/Backup**, and optional **GitHub Sync Bridge**. |
+| **`lib/db.ts` & `cloudSync.ts`** | Hybrid storage: heavy file blobs remain in browser **IndexedDB**, while account labels, project index, compact text drafts, mappings, and logs sync to **Firestore**. |
+| **`lib/safety.ts`** | Filters `.env*`, private keys, credentials, `node_modules`, and `.git` out of archives and redacts secrets before server AI calls. |
+| **`firestore.rules`** | Enforces `request.auth.token.email_verified == true` and strict `users/{uid}` ownership on every collection. |
+
+<details>
+<summary><strong>Firestore Collections Schema Summary</strong> (click to expand)</summary>
+
+| Collection Path | Stored Data |
+| --- | --- |
+| `users/{uid}` | Theme, default account, refresh schedule, editor & export prefs |
+| `users/{uid}/accounts/{id}` | Verified Google `sub`, email, display label, offline labels |
+| `users/{uid}/projects/{id}` | Project catalog metadata, version number, SHA-256 hash, AI summary |
+| `users/{uid}/drafts/{id}` | Compact active editor text snapshots (binary files stay local) |
+| `users/{uid}/githubMappings/{id}` | `owner/repo`, branch, remote SHA, pull verification state (no PAT) |
+| `users/{uid}/activities/{id}` | Audit history of imports, sync checks, pushes, and exports |
+
+</details>
+
+</td>
+</tr>
+</table>
 
 ---
 
-## Local Development
+## 🎨 Design Palette
 
-### Prerequisites
+Built around **Cloud White** & **Sky Blue** surfaces (plus night-sky Dark Mode) paired with semantic accents defined in `src/index.css`:
 
-- Node.js 20+
-- npm 10+
+| Swatch | Color Role | Hex Token | Used For |
+| :---: | --- | --- | --- |
+| ⬜ | **Cloud White** | `#f4f9fd` / `#ffffff` | Primary light canvas, elevated workspace cards |
+| 🟦 | **Sky Blue** | `#0ea5e9` / `#0277b5` | Active navigation, primary actions, focus rings |
+| 🟧 | **Mandarin Orange** | `#f96714` | Google Drive Picker/Backup, Gemini AI, GitHub Push |
+| 🟩 | **Forest Green** | `#22984b` / `#1b7f3e` | Verified Google accounts, Firestore sync, Pull Verified |
+| 🟨 | **Crest Yellow** | `#ecc01a` / `#d6a10a` | Active editor drafts, pending matches, waiting AI pull |
+| 🟥 | **Scarlet Red** | `#ef3737` / `#dc2626` | Conflicts, failed imports, clear/delete confirmations |
 
-### Setup
+---
+
+## 🛠 Local Development & API
+
+<table width="100%">
+<tr>
+<td width="48%" valign="top">
+
+### Prerequisites & Quick Start
+
+- **Node.js** 20+ and **npm** 10+
 
 ```bash
 npm install
 cp .env.example .env
-# Optional: set GEMINI_API_KEY in .env for AI summaries, AI file edits, and AI README generation
+# Optional: add GEMINI_API_KEY in .env for AI summaries, edits, and README generation
 npm run dev
 ```
 
-The app runs on `http://localhost:3000`.
+App listens on `http://localhost:3000`.
 
-### Available Scripts
+### npm Scripts
 
-| Script | Description |
+| Script | Purpose |
 | --- | --- |
-| `npm run dev` | Starts `server.ts` on `PORT` (default `3000`) with Vite dev middleware |
-| `npm run build` | Builds the client bundle into `dist/` |
-| `npm start` | Runs `NODE_ENV=production tsx server.ts` serving `dist/` and `/api/*` |
-| `npm run lint` | Runs `tsc --noEmit` TypeScript verification |
-| `npm run clean` | Removes `dist/` and compiled `server.js` |
+| `npm run dev` | Runs `server.ts` (`tsx`) + Vite HMR middleware |
+| `npm run build` | Bundles production client assets into `dist/` |
+| `npm start` | Serves production `dist/` + `/api/*` (`tsx server.ts`) |
+| `npm run lint` | Runs `tsc --noEmit` strict type check |
+| `npm run clean` | Cleans `dist/` and `server.js` |
+
+</td>
+<td width="52%" valign="top">
 
 ### Server API Endpoints
 
-| Endpoint | Purpose |
+| Method & Route | Purpose |
 | --- | --- |
 | `GET /api/health` | Health check returning `{ ok, geminiAvailable, timestamp }` |
-| `GET /api/gemini/status` | Reports whether `GEMINI_API_KEY` is configured on the server |
-| `POST /api/gemini/summarize` | Generates grounded summaries for up to 15 projects (secrets redacted) |
-| `POST /api/gemini/edit-file` | Proposes an AI edit for a single file (secrets redacted) |
-| `POST /api/gemini/generate-readme` | Generates a `README.md` via Gemini or structured fallback when unconfigured |
+| `GET /api/gemini/status` | Reports whether `GEMINI_API_KEY` is configured |
+| `POST /api/gemini/summarize` | Grounded technical summaries for up to 15 projects |
+| `POST /api/gemini/edit-file` | Proposes single-file AI edits with secret redaction |
+| `POST /api/gemini/generate-readme` | Generates `README.md` via Gemini (or structured fallback) |
+
+### Security & Secret Hygiene
+
+- `GEMINI_API_KEY` never leaves `server.ts`; code payloads are scrubbed server-side before hitting Gemini.
+- Google Drive OAuth access tokens & optional GitHub PATs remain **exclusively in runtime memory** (never persisted to `localStorage`, `IndexedDB`, or Firestore).
+- Combined ZIP exports exclude `.env*`, keys, `node_modules`, and `.git`, logging every omitted path in `manifest.json`.
+
+</td>
+</tr>
+</table>
 
 ---
 
-## Security & Secret Hygiene
+## ☁️ Free Cloud Deployment
 
-- `GEMINI_API_KEY` stays strictly server-side (`process.env`) and source payloads are redacted before leaving `/api/gemini/*`.
-- Google Drive OAuth access tokens (`drive.file`, `drive.metadata.readonly`) and optional GitHub Personal Access Tokens live **strictly in runtime JavaScript memory** and are never written to `localStorage`, `sessionStorage`, `IndexedDB`, or Firestore.
-- Exported archives automatically omit `.env*`, credential files, private keys, and dependency/cache directories and list every omitted path in the export manifest.
-- Firestore rules (`firestore.rules`) require `request.auth.token.email_verified == true` and strict document ownership under `users/{uid}`.
+Both **Render** and **Koyeb** run `server.ts` on their free Node web service tiers (`process.env.PORT` is detected automatically).
 
----
+<table width="100%">
+<tr>
+<td width="50%" valign="top">
 
-## Free Cloud Deployment (Render & Koyeb)
-
-Both **Render** and **Koyeb** support `server.ts` on their free Node web service tiers (reading `process.env.PORT` automatically).
-
-### Option A: Render Free Web Service (Blueprint Included)
+### Option A: Render Free Web Service
+*Blueprint included at `render.yaml`*
 
 1. Push this repository to GitHub.
-2. In Render, choose **New → Blueprint** and select the repo (`render.yaml` configures `plan: free`, `buildCommand: npm install && npm run build`, `startCommand: npm start`, and `healthCheckPath: /api/health`).
-3. *(Optional)* Add `GEMINI_API_KEY` under Render **Environment** for Gemini features.
-4. Copy your deployed `https://<service>.onrender.com` URL and add it to the Authorized Domains checklist below.
+2. Open Render → **New → Blueprint** and connect your repo.
+3. Render automatically applies:
+   - **Build:** `npm install && npm run build`
+   - **Start:** `npm start`
+   - **Health Check:** `/api/health`
+4. *(Optional)* Set `GEMINI_API_KEY` under **Environment**.
 
-> Free Render instances sleep after 15 minutes of inactivity (~30s cold start on first request).
+> Note: Free Render services sleep after 15 minutes of inactivity (~30s cold start).
+
+</td>
+<td width="50%" valign="top">
 
 ### Option B: Koyeb Free Web Service
 
-1. Connect your GitHub repository in Koyeb and choose a **Free** Node instance.
-2. Set **Build command:** `npm install && npm run build`
-3. Set **Run command:** `npm start`
-4. Set environment variable `NODE_ENV=production` and *(optional)* `GEMINI_API_KEY`.
-5. Wait for `/api/health` to pass and add your `https://<app>.koyeb.app` URL to the Authorized Domains checklist below.
+1. Connect your GitHub repository in Koyeb and select a **Free** Node service.
+2. Configure commands:
+   - **Build:** `npm install && npm run build`
+   - **Run:** `npm start`
+3. Add `NODE_ENV=production` *(and optional `GEMINI_API_KEY`)*.
+4. Wait for `/api/health` to report healthy on your `https://<app>.koyeb.app` domain.
 
-### Post-Deploy OAuth & Firebase Authorized Domains Checklist
+</td>
+</tr>
+</table>
 
-After deploying (exact values for your current instance are also shown inside **Accounts** and **Settings** in the app):
+<details>
+<summary><strong>Post-Deploy OAuth & Firebase Authorized Domains Checklist</strong> (click to expand)</summary>
 
-1. **Firebase Console → Authentication → Settings → Authorized domains:** Add your deployed domain (`your-app.onrender.com` or `your-app.koyeb.app`).
+After deploying to Render, Koyeb, or a custom domain (live copyable URLs for your active host are also available inside **Settings → Sync & Hosting Setup**):
+
+1. **Firebase Console → Authentication → Settings → Authorized domains:** Add your deployed hostname (`your-app.onrender.com` or `your-app.koyeb.app`).
 2. **Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID:** Add `https://your-app-domain` to **Authorized JavaScript origins** (keep `https://<firebase-authDomain>/__/auth/handler` in **Authorized redirect URIs**).
+
+</details>

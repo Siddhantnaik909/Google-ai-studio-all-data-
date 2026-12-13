@@ -102,6 +102,7 @@ import {
 } from './lib/importMatcher';
 import { parseRepoSlug, refreshSingleGitHubMapping } from './lib/githubSync';
 import { DashboardView, GoogleLogoSvg } from './components/DashboardView';
+import { BrandLogo } from './components/BrandLogo';
 import { AccountsView } from './components/AccountsView';
 import { ProjectsView } from './components/ProjectsView';
 import { SyncView } from './components/SyncView';
@@ -2092,18 +2093,7 @@ function CollectorWorkspace() {
             }}
             className="flex items-center gap-2.5 text-left"
           >
-            <svg
-              viewBox="0 0 28 28"
-              className="h-7 w-7 shrink-0"
-              aria-hidden="true"
-            >
-              <rect x="0" y="0" width="28" height="28" rx="7" fill="#0284c7" />
-              <rect x="4" y="4" width="12" height="12" rx="3" fill="#f4f9fd" />
-              <rect x="18" y="4" width="6" height="6" rx="2" fill="#f96714" />
-              <rect x="18" y="12" width="6" height="6" rx="2" fill="#ecc01a" />
-              <rect x="4" y="18" width="12" height="6" rx="2" fill="#1b7f3e" />
-              <rect x="18" y="20" width="6" height="4" rx="1.5" fill="#dc2626" />
-            </svg>
+            <BrandLogo className="h-8 w-8 shrink-0" />
             <div>
               <span className="block font-display text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                 AI Studio Collector
@@ -2241,18 +2231,7 @@ function CollectorWorkspace() {
                 }}
                 className="flex items-center gap-2 font-display text-base font-bold tracking-tight text-slate-900 dark:text-white lg:hidden"
               >
-                <svg
-                  viewBox="0 0 28 28"
-                  className="h-6 w-6 shrink-0"
-                  aria-hidden="true"
-                >
-                  <rect x="0" y="0" width="28" height="28" rx="7" fill="#0284c7" />
-                  <rect x="4" y="4" width="12" height="12" rx="3" fill="#f4f9fd" />
-                  <rect x="18" y="4" width="6" height="6" rx="2" fill="#f96714" />
-                  <rect x="18" y="12" width="6" height="6" rx="2" fill="#ecc01a" />
-                  <rect x="4" y="18" width="12" height="6" rx="2" fill="#1b7f3e" />
-                  <rect x="18" y="20" width="6" height="4" rx="1.5" fill="#dc2626" />
-                </svg>
+                <BrandLogo className="h-7 w-7 shrink-0" />
                 <span>AI Studio Collector</span>
               </button>
 

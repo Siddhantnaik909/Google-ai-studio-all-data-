@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="100%" role="img" aria-label="AI Studio Project Collector 4-Stage Architecture Flow">
+  <defs>
+    <linearGradient id="flowBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06111c"/>
+      <stop offset="100%" stop-color="#0c1d2e"/>
+    </linearGradient>
+    <path id="track1" d="M 274 132 L 324 132"/>
+    <path id="track2" d="M 574 132 L 624 132"/>
+    <path id="track3" d="M 874 132 L 924 132"/>
+  </defs>
+
+  <rect x="4" y="4" width="1192" height="252" rx="18" fill="url(#flowBg)" stroke="#1e4b75" stroke-width="1.2"/>
+
+  <!-- Header label -->
+  <text x="28" y="34" fill="#7cd0ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.8">END-TO-END COLLECTOR PIPELINE</text>
+
+  <!-- Stage 1: Ingest (Sky Blue) -->
+  <g transform="translate(24, 54)">
+    <rect x="0" y="0" width="250" height="172" rx="14" fill="#0d2238" stroke="#0ea5e9" stroke-width="1.5"/>
+    <rect x="0" y="0" width="250" height="34" rx="14" fill="#0ea5e9" fill-opacity="0.18"/>
+    <text x="16" y="22" fill="#7cd0ff" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">1. INGEST SOURCES</text>
+    <text x="16" y="60" fill="#eaf3fb" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Header &amp; Batch ZIP Drop</text>
+    <text x="16" y="86" fill="#eaf3fb" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Google Drive Picker</text>
+    <text x="16" y="112" fill="#eaf3fb" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Linked GitHub Repos</text>
+    <text x="16" y="146" fill="#7c97b0" font-family="ui-monospace, monospace" font-size="10.5">Multi-account sub separation</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="274" y1="132" x2="324" y2="132" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 5">
+    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#38bdf8">
+    <animateMotion dur="1.6s" repeatCount="indefinite">
+      <mpath href="#track1"/>
+    </animateMotion>
+  </circle>
+
+  <!-- Stage 2: Local Engine (Crest Yellow) -->
+  <g transform="translate(324, 54)">
+    <rect x="0" y="0" width="250" height="172" rx="14" fill="#1d1b0c" stroke="#ecc01a" stroke-width="1.5"/>
+    <rect x="0" y="0" width="250" height="34" rx="14" fill="#ecc01a" fill-opacity="0.18"/>
+    <text x="16" y="22" fill="#faeb88" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">2. INDEXEDDB &amp; DEDUPE</text>
+    <text x="16" y="60" fill="#fefce6" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• SHA-256 Version Hash</text>
+    <text x="16" y="86" fill="#fefce6" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Similarity Match Modal</text>
+    <text x="16" y="112" fill="#fefce6" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Offline Binary Storage</text>
+    <text x="16" y="146" fill="#d6a10a" font-family="ui-monospace, monospace" font-size="10.5">Immutable v1, v2, v3 history</text>
+  </g>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="574" y1="132" x2="624" y2="132" stroke="#f96714" stroke-width="2" stroke-dasharray="5 5">
+    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#f96714">
+    <animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite">
+      <mpath href="#track2"/>
+    </animateMotion>
+  </circle>
+
+  <!-- Stage 3: Editor & Gemini AI (Mandarin Orange) -->
+  <g transform="translate(624, 54)">
+    <rect x="0" y="0" width="250" height="172" rx="14" fill="#23160c" stroke="#f96714" stroke-width="1.5"/>
+    <rect x="0" y="0" width="250" height="34" rx="14" fill="#f96714" fill-opacity="0.18"/>
+    <text x="16" y="22" fill="#ffb172" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">3. STUDIO &amp; GEMINI AI</text>
+    <text x="16" y="60" fill="#fff6ed" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• File Tree + Draft Autosave</text>
+    <text x="16" y="86" fill="#fff6ed" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Edit with AI &amp; Diff Review</text>
+    <text x="16" y="112" fill="#fff6ed" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• AI README Generator</text>
+    <text x="16" y="146" fill="#ff8538" font-family="ui-monospace, monospace" font-size="10.5">Secrets redacted server-side</text>
+  </g>
+
+  <!-- Connector 3 -> 4 -->
+  <line x1="874" y1="132" x2="924" y2="132" stroke="#22984b" stroke-width="2" stroke-dasharray="5 5">
+    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#42b869">
+    <animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite">
+      <mpath href="#track3"/>
+    </animateMotion>
+  </circle>
+
+  <!-- Stage 4: Sync & Backup (Forest Green) -->
+  <g transform="translate(924, 54)">
+    <rect x="0" y="0" width="250" height="172" rx="14" fill="#0c2217" stroke="#22984b" stroke-width="1.5"/>
+    <rect x="0" y="0" width="250" height="34" rx="14" fill="#22984b" fill-opacity="0.18"/>
+    <text x="16" y="22" fill="#76d493" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">4. SYNC &amp; ARCHIVE</text>
+    <text x="16" y="60" fill="#eefaf1" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Firebase Cloud Firestore</text>
+    <text x="16" y="86" fill="#eefaf1" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• Confirmed Drive Backup</text>
+    <text x="16" y="112" fill="#eefaf1" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">• AI_Studio_Projects.zip</text>
+    <text x="16" y="146" fill="#42b869" font-family="ui-monospace, monospace" font-size="10.5">GitHub push + Pull verify</text>
+  </g>
+</svg>

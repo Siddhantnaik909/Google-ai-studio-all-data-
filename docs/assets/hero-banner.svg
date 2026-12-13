@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" role="img" aria-label="AI Studio Project Collector Animated Hero Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06111c"/>
+      <stop offset="55%" stop-color="#0c1d2e"/>
+      <stop offset="100%" stop-color="#072940"/>
+    </linearGradient>
+    <linearGradient id="skyLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#f96714"/>
+      <stop offset="100%" stop-color="#22984b"/>
+    </linearGradient>
+    <radialGradient id="orbSky" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbMandarin" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f96714" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#f96714" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e3a5f" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+  </defs>
+
+  <!-- Card Frame -->
+  <rect x="4" y="4" width="1192" height="312" rx="22" fill="url(#bgGrad)" stroke="#1e4b75" stroke-width="1.5"/>
+  <rect x="4" y="4" width="1192" height="312" rx="22" fill="url(#grid)"/>
+
+  <!-- Ambient Animated Glows -->
+  <circle cx="220" cy="70" r="190" fill="url(#orbSky)">
+    <animate attributeName="cx" values="220;270;220" dur="9s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="70;105;70" dur="9s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="980" cy="240" r="210" fill="url(#orbMandarin)">
+    <animate attributeName="cx" values="980;920;980" dur="11s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="240;200;240" dur="11s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Top Spectrum Accent Bar -->
+  <rect x="44" y="28" width="1112" height="3" rx="1.5" fill="url(#skyLine)" opacity="0.9"/>
+
+  <!-- Status Chip -->
+  <g transform="translate(48, 52)">
+    <rect x="0" y="0" width="268" height="28" rx="14" fill="#102a43" stroke="#28527a" stroke-width="1"/>
+    <circle cx="18" cy="14" r="5" fill="#22984b"/>
+    <circle cx="18" cy="14" r="5" fill="none" stroke="#42b869" stroke-width="2">
+      <animate attributeName="r" values="5;11;5" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.85;0;0.85" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="34" y="18.5" fill="#eaf3fb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="0.4">MULTI-ACCOUNT WORKSPACE READY</text>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="48" y="132" fill="#f4f9fd" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="40" font-weight="800" letter-spacing="-0.6">
+    AI Studio Project Collector
+  </text>
+  <text x="48" y="168" fill="#b9d2e8" font-family="'Public Sans', 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="400">
+    Organize, inspect, diff, edit with Gemini AI, sync via Firebase &amp; GitHub,
+  </text>
+  <text x="48" y="192" fill="#b9d2e8" font-family="'Public Sans', 'Segoe UI', system-ui, sans-serif" font-size="16.5" font-weight="400">
+    and back up exported Google AI Studio Build projects to Google Drive.
+  </text>
+
+  <!-- Color System Swatch Pills -->
+  <g transform="translate(48, 226)">
+    <rect x="0" y="0" width="16" height="16" rx="4" fill="#f4f9fd" stroke="#7c97b0" stroke-width="1"/>
+    <rect x="24" y="0" width="16" height="16" rx="4" fill="#0ea5e9"/>
+    <rect x="48" y="0" width="16" height="16" rx="4" fill="#f96714"/>
+    <rect x="72" y="0" width="16" height="16" rx="4" fill="#22984b"/>
+    <rect x="96" y="0" width="16" height="16" rx="4" fill="#ecc01a"/>
+    <rect x="120" y="0" width="16" height="16" rx="4" fill="#ef3737"/>
+    <text x="148" y="12.5" fill="#7c97b0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">Cloud White · Sky Blue · Mandarin · Forest · Crest · Scarlet</text>
+  </g>
+
+  <!-- Bottom Tech Strip -->
+  <g transform="translate(48, 266)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600">
+    <rect x="0" y="0" width="94" height="26" rx="6" fill="#0e2942" stroke="#0ea5e9" stroke-opacity="0.6"/>
+    <text x="15" y="17" fill="#7cd0ff">React 19</text>
+
+    <rect x="104" y="0" width="112" height="26" rx="6" fill="#0e2942" stroke="#38bdf8" stroke-opacity="0.5"/>
+    <text x="119" y="17" fill="#b5e2ff">TypeScript</text>
+
+    <rect x="226" y="0" width="122" height="26" rx="6" fill="#1e2418" stroke="#22984b" stroke-opacity="0.65"/>
+    <text x="241" y="17" fill="#76d493">Firestore Sync</text>
+
+    <rect x="358" y="0" width="120" height="26" rx="6" fill="#2b190d" stroke="#f96714" stroke-opacity="0.65"/>
+    <text x="374" y="17" fill="#ffb172">Google Drive</text>
+
+    <rect x="488" y="0" width="110" height="26" rx="6" fill="#28210a" stroke="#ecc01a" stroke-opacity="0.65"/>
+    <text x="504" y="17" fill="#faeb88">Gemini AI</text>
+  </g>
+
+  <!-- Right Side Animated Workspace Cards -->
+  <!-- Animated Connector Lines -->
+  <path d="M 740 105 C 790 105, 780 160, 828 160" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6" opacity="0.8">
+    <animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.4s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 740 215 C 790 215, 780 160, 828 160" fill="none" stroke="#f96714" stroke-width="2" stroke-dasharray="6 6" opacity="0.8">
+    <animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.6s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 972 160 L 1018 110" fill="none" stroke="#22984b" stroke-width="2" stroke-dasharray="5 5" opacity="0.85">
+    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.3s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 972 160 L 1018 215" fill="none" stroke="#ecc01a" stroke-width="2" stroke-dasharray="5 5" opacity="0.85">
+    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.5s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Card 1: Batch ZIPs -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0,0; 0,-4; 0,0" dur="4s" repeatCount="indefinite"/>
+    <rect x="646" y="72" width="118" height="64" rx="12" fill="#102840" stroke="#0ea5e9" stroke-width="1.3"/>
+    <rect x="658" y="84" width="28" height="8" rx="4" fill="#38bdf8"/>
+    <text x="658" y="109" fill="#f4f9fd" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">ZIP Batch</text>
+    <text x="658" y="124" fill="#7c97b0" font-family="ui-monospace, monospace" font-size="10">SHA-256 Dedupe</text>
+  </g>
+
+  <!-- Card 2: Drive Picker -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0,0; 0,4; 0,0" dur="4.5s" repeatCount="indefinite"/>
+    <rect x="646" y="182" width="118" height="64" rx="12" fill="#231810" stroke="#f96714" stroke-width="1.3"/>
+    <rect x="658" y="194" width="28" height="8" rx="4" fill="#ff8538"/>
+    <text x="658" y="219" fill="#f4f9fd" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">Drive Sync</text>
+    <text x="658" y="234" fill="#ffd2ab" font-family="ui-monospace, monospace" font-size="10">Import &amp; Backup</text>
+  </g>
+
+  <!-- Center Hub: Collector Engine -->
+  <g>
+    <rect x="828" y="114" width="144" height="92" rx="16" fill="#0c2238" stroke="#38bdf8" stroke-width="1.8"/>
+    <circle cx="900" cy="144" r="14" fill="#0ea5e9" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1.5"/>
+    <circle cx="900" cy="144" r="5" fill="#38bdf8">
+      <animate attributeName="r" values="4;6.5;4" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="900" y="177" text-anchor="middle" fill="#f4f9fd" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13.5" font-weight="700">Collector Core</text>
+    <text x="900" y="194" text-anchor="middle" fill="#7cd0ff" font-family="ui-monospace, monospace" font-size="10">IndexedDB + Diff</text>
+  </g>
+
+  <!-- Card 3: Cloud Firestore -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0,0; 0,-4; 0,0" dur="4.2s" repeatCount="indefinite"/>
+    <rect x="1018" y="72" width="134" height="64" rx="12" fill="#0d261a" stroke="#22984b" stroke-width="1.3"/>
+    <rect x="1030" y="84" width="28" height="8" rx="4" fill="#42b869"/>
+    <text x="1030" y="109" fill="#f4f9fd" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">Cloud Sync</text>
+    <text x="1030" y="124" fill="#afe7bf" font-family="ui-monospace, monospace" font-size="10">Firestore Rules</text>
+  </g>
+
+  <!-- Card 4: AI + Export -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0,0; 0,4; 0,0" dur="3.8s" repeatCount="indefinite"/>
+    <rect x="1018" y="182" width="134" height="64" rx="12" fill="#241e0c" stroke="#ecc01a" stroke-width="1.3"/>
+    <rect x="1030" y="194" width="28" height="8" rx="4" fill="#f4d647"/>
+    <text x="1030" y="219" fill="#f4f9fd" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700">AI &amp; Export</text>
+    <text x="1030" y="234" fill="#faeb88" font-family="ui-monospace, monospace" font-size="10">README + Bundle</text>
+  </g>
+</svg>
