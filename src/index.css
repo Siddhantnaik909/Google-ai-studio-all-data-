@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Cloud White & Sky-Tinted Neutrals (Light Mode: Cloud White canvas; Dark Mode: Night Sky Navy) */
+  --color-slate-50: #f4f9fd;
+  --color-slate-100: #eaf3fb;
+  --color-slate-200: #d6e6f4;
+  --color-slate-300: #b9d2e8;
+  --color-slate-400: #7c97b0;
+  --color-slate-500: #55708a;
+  --color-slate-600: #3d566e;
+  --color-slate-700: #283f56;
+  --color-slate-800: #162b40;
+  --color-slate-900: #0c1d2e;
+  --color-slate-950: #06111c;
+
+  /* Sky Blue (Primary brand, navigation active, primary CTAs, focus rings) */
+  --color-blue-50: #eef8ff;
+  --color-blue-100: #daf0ff;
+  --color-blue-200: #b5e2ff;
+  --color-blue-300: #7cd0ff;
+  --color-blue-400: #38bdf8;
+  --color-blue-500: #0ea5e9;
+  --color-blue-600: #0277b5;
+  --color-blue-700: #036399;
+  --color-blue-800: #075985;
+  --color-blue-900: #0c4a6e;
+  --color-blue-950: #072940;
+
+  /* Forest Green (Verified accounts, Firestore synced, Pull Verified, Security shield) */
+  --color-emerald-50: #eefaf1;
+  --color-emerald-100: #d7f4df;
+  --color-emerald-200: #afe7bf;
+  --color-emerald-300: #76d493;
+  --color-emerald-400: #42b869;
+  --color-emerald-500: #22984b;
+  --color-emerald-600: #1b7f3e;
+  --color-emerald-700: #146632;
+  --color-emerald-800: #125129;
+  --color-emerald-900: #0f4222;
+  --color-emerald-950: #062411;
+
+  /* Crest Yellow (Active drafts, Pending link/match, Waiting AI pull, Skipped) */
+  --color-amber-50: #fefce6;
+  --color-amber-100: #fdf7c2;
+  --color-amber-200: #faeb88;
+  --color-amber-300: #f4d647;
+  --color-amber-400: #ecc01a;
+  --color-amber-500: #d6a10a;
+  --color-amber-600: #b27c06;
+  --color-amber-700: #8c5c06;
+  --color-amber-800: #72490b;
+  --color-amber-900: #5f3c0f;
+  --color-amber-950: #382104;
+
+  /* Scarlet Red (Errors, Conflicts, Failed jobs, Destructive actions) */
+  --color-red-50: #fff1f1;
+  --color-red-100: #ffe0e0;
+  --color-red-200: #ffc5c5;
+  --color-red-300: #fd9999;
+  --color-red-400: #f86464;
+  --color-red-500: #ef3737;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-red-950: #450a0a;
+
+  /* Mandarin Orange (Google Drive Picker/Backup, Library highlights, AI tools, GitHub Push) */
+  --color-mandarin-50: #fff6ed;
+  --color-mandarin-100: #ffebd6;
+  --color-mandarin-200: #ffd2ab;
+  --color-mandarin-300: #ffb172;
+  --color-mandarin-400: #ff8538;
+  --color-mandarin-500: #f96714;
+  --color-mandarin-600: #c84206;
+  --color-mandarin-700: #a83507;
+  --color-mandarin-800: #942e0f;
+  --color-mandarin-900: #782710;
+  --color-mandarin-950: #411105;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f9fd;
+    color: #0c1d2e;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark body {
+    background-color: #06111c;
+    color: #eaf3fb;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+
+  html.dark :focus-visible {
+    outline-color: #38bdf8;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

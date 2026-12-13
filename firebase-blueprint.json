@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "UserWorkspacePrefs": {
+      "title": "UserWorkspacePrefs",
+      "description": "Global workspace settings and cloud sync preferences scoped to an authenticated owner.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "defaultAccountId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "refreshIntervalMinutes": {
+          "type": "number"
+        },
+        "editorTabSize": {
+          "type": "number"
+        },
+        "autosaveDelayMs": {
+          "type": "number"
+        },
+        "exportIncludeOlderVersions": {
+          "type": "boolean"
+        },
+        "exportIncludeDrafts": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "theme",
+        "defaultAccountId",
+        "refreshIntervalMinutes",
+        "editorTabSize",
+        "autosaveDelayMs",
+        "exportIncludeOlderVersions",
+        "exportIncludeDrafts",
+        "updatedAt"
+      ]
+    },
+    "AccountLabelRecord": {
+      "title": "AccountLabelRecord",
+      "description": "Linked Google or offline workspace account label owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "googleSub": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "verifiedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerUid", "name", "createdAt", "updatedAt"]
+    },
+    "ProjectIndexRecord": {
+      "title": "ProjectIndexRecord",
+      "description": "Metadata and version index entry for an imported or edited AI Studio project (binaries stay in IndexedDB / Drive).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "versionNumber": { "type": "number" },
+        "isLatestVersion": { "type": "boolean" },
+        "captureMode": { "type": "string", "maxLength": 64 },
+        "origin": { "type": "string", "enum": ["captured", "edited"] },
+        "parentVersionId": { "type": "string", "maxLength": 180 },
+        "publishedStatus": { "type": "string", "enum": ["local-only", "published-github"] },
+        "publishedRepoUrl": { "type": "string", "maxLength": 512 },
+        "publishedAt": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "accountLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "googleSub": { "type": "string", "maxLength": 160 },
+        "originalZipFilename": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "importedAt": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "lastVerifiedAt": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "framework": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fileCount": { "type": "number" },
+        "totalSize": { "type": "number" },
+        "contentHash": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "filePathsSignature": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 8000 },
+        "sourceUrl": { "type": "string", "maxLength": 1024 },
+        "deploymentUrl": { "type": "string", "maxLength": 1024 },
+        "linkedRepo": { "type": "string", "maxLength": 260 },
+        "linkedBranch": { "type": "string", "maxLength": 160 },
+        "metadataName": { "type": "string", "maxLength": 200 },
+        "metadataDescription": { "type": "string", "maxLength": 2000 },
+        "readmePath": { "type": "string", "maxLength": 260 },
+        "readmePreview": { "type": "string", "maxLength": 8000 },
+        "manifestPath": { "type": "string", "maxLength": 260 },
+        "manifestPreview": { "type": "string", "maxLength": 4000 },
+        "repairsApplied": { "type": "array" },
+        "geminiSummary": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "projectKey",
+        "versionNumber",
+        "isLatestVersion",
+        "captureMode",
+        "name",
+        "accountId",
+        "accountLabel",
+        "originalZipFilename",
+        "importedAt",
+        "lastVerifiedAt",
+        "framework",
+        "fileCount",
+        "totalSize",
+        "contentHash",
+        "filePathsSignature",
+        "notes",
+        "sourceUrl",
+        "deploymentUrl",
+        "updatedAt"
+      ]
+    },
+    "CloudDraftRecord": {
+      "title": "CloudDraftRecord",
+      "description": "Compact text editor draft metadata and editable text file contents synced under 1MB limit.",
+      "type": "object",
+      "properties": {
+        "draftId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectKey": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "baseProjectId": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "baseVersionNumber": { "type": "number" },
+        "baseContentHash": { "type": "string", "maxLength": 128 },
+        "updatedAtIso": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "fileCount": { "type": "number" },
+        "skippedBinaryOrLarge": { "type": "boolean" },
+        "files": { "type": "array" },
+        "virtualFolders": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "draftId",
+        "ownerUid",
+        "projectKey",
+        "baseProjectId",
+        "baseVersionNumber",
+        "baseContentHash",
+        "updatedAtIso",
+        "fileCount",
+        "skippedBinaryOrLarge",
+        "files",
+        "virtualFolders",
+        "updatedAt"
+      ]
+    },
+    "GitHubMappingRecord": {
+      "title": "GitHubMappingRecord",
+      "description": "Project-to-GitHub repository sync mapping and pull verification state (never stores PAT secrets).",
+      "type": "object",
+      "properties": {
+        "mappingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectKey": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "accountLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "projectName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sourceUrl": { "type": "string", "maxLength": 1024 },
+        "repo": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "lastRemoteCommitSha": { "type": "string", "maxLength": 128 },
+        "lastRemoteTreeSha": { "type": "string", "maxLength": 128 },
+        "lastCheckedAt": { "type": "string", "maxLength": 64 },
+        "lastPushedCommitSha": { "type": "string", "maxLength": 128 },
+        "lastPushedAt": { "type": "string", "maxLength": 64 },
+        "syncStatus": {
+          "type": "string",
+          "enum": ["linked", "waiting-ai-studio-pull", "verified", "conflict"]
+        },
+        "verifiedSyncedAt": { "type": "string", "maxLength": 64 },
+        "lastError": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "mappingId",
+        "ownerUid",
+        "projectKey",
+        "accountId",
+        "accountLabel",
+        "projectName",
+        "sourceUrl",
+        "repo",
+        "branch",
+        "syncStatus",
+        "updatedAt"
+      ]
+    },
+    "ActivityLogRecord": {
+      "title": "ActivityLogRecord",
+      "description": "Audit log entry for imports, GitHub refreshes, pushes, AI Studio pull verifications, and Drive/ZIP exports.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "accountLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "projectName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "projectKey": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "sourceUrl": { "type": "string", "maxLength": 1024 },
+        "captureMode": { "type": "string", "maxLength": 64 },
+        "action": { "type": "string", "maxLength": 64 },
+        "result": { "type": "string", "maxLength": 64 },
+        "versionNumber": { "type": "number" },
+        "attempts": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "timestamp",
+        "accountId",
+        "accountLabel",
+        "projectName",
+        "projectKey",
+        "captureMode",
+        "result",
+        "attempts",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspacePrefs" },
+      "description": "Authenticated user's collector preferences and settings."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/AccountLabelRecord" },
+      "description": "Account labels and verified Google IDs belonging exclusively to this user."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectIndexRecord" },
+      "description": "Project metadata and version history records belonging exclusively to this user."
+    },
+    "/users/{userId}/drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/CloudDraftRecord" },
+      "description": "Active editor draft text snapshots capped safely under Firestore limits."
+    },
+    "/users/{userId}/githubMappings/{mappingId}": {
+      "schema": { "$ref": "#/entities/GitHubMappingRecord" },
+      "description": "Linked GitHub repo mappings and AI Studio pull confirmation states."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLogRecord" },
+      "description": "Recent collector activity audit events."
+    }
+  }
+}

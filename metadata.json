@@ -1,0 +1,6 @@
+{
+  "name": "AI Studio Project Collector",
+  "description": "Import Google AI Studio project ZIPs across accounts, inspect files, compare versions, and export an AI-ready combined archive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

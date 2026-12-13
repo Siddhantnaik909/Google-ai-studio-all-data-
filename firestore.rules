@@ -1,0 +1,501 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNumber(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isValidWorkspacePrefs(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'theme',
+          'defaultAccountId',
+          'refreshIntervalMinutes',
+          'editorTabSize',
+          'autosaveDelayMs',
+          'exportIncludeOlderVersions',
+          'exportIncludeDrafts',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'theme',
+          'defaultAccountId',
+          'refreshIntervalMinutes',
+          'editorTabSize',
+          'autosaveDelayMs',
+          'exportIncludeOlderVersions',
+          'exportIncludeDrafts',
+          'updatedAt'
+        ])
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.theme in ['light', 'dark']
+        && data.defaultAccountId is string && data.defaultAccountId.size() <= 160
+        && data.refreshIntervalMinutes in [0, 15, 30, 60, 360]
+        && data.editorTabSize in [2, 4]
+        && data.autosaveDelayMs in [350, 1000, 2000]
+        && data.exportIncludeOlderVersions is bool
+        && data.exportIncludeDrafts is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAccountRecord(data, userId, accountId) {
+      return data.keys().hasAll(['id', 'ownerUid', 'name', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'name',
+          'email',
+          'googleSub',
+          'avatarUrl',
+          'verifiedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id == accountId
+        && isValidId(data.id)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && isOptString(data, 'email', 256)
+        && isOptString(data, 'googleSub', 160)
+        && isOptString(data, 'avatarUrl', 1024)
+        && isOptString(data, 'verifiedAt', 64)
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProjectRecord(data, userId, projectId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'projectKey',
+          'versionNumber',
+          'isLatestVersion',
+          'captureMode',
+          'name',
+          'accountId',
+          'accountLabel',
+          'originalZipFilename',
+          'importedAt',
+          'lastVerifiedAt',
+          'framework',
+          'fileCount',
+          'totalSize',
+          'contentHash',
+          'filePathsSignature',
+          'notes',
+          'sourceUrl',
+          'deploymentUrl',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'projectKey',
+          'versionNumber',
+          'isLatestVersion',
+          'captureMode',
+          'origin',
+          'parentVersionId',
+          'publishedStatus',
+          'publishedRepoUrl',
+          'publishedAt',
+          'name',
+          'accountId',
+          'accountLabel',
+          'googleSub',
+          'originalZipFilename',
+          'importedAt',
+          'lastVerifiedAt',
+          'framework',
+          'fileCount',
+          'totalSize',
+          'contentHash',
+          'filePathsSignature',
+          'notes',
+          'sourceUrl',
+          'deploymentUrl',
+          'linkedRepo',
+          'linkedBranch',
+          'metadataName',
+          'metadataDescription',
+          'readmePath',
+          'readmePreview',
+          'manifestPath',
+          'manifestPreview',
+          'repairsApplied',
+          'geminiSummary',
+          'updatedAt'
+        ])
+        && data.id == projectId
+        && isValidId(data.id)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.projectKey is string && data.projectKey.size() >= 1 && data.projectKey.size() <= 320
+        && data.versionNumber is number && data.versionNumber >= 1
+        && data.isLatestVersion is bool
+        && data.captureMode is string && data.captureMode.size() >= 1 && data.captureMode.size() <= 64
+        && (!('origin' in data) || data.origin in ['captured', 'edited'])
+        && isOptString(data, 'parentVersionId', 180)
+        && (!('publishedStatus' in data) || data.publishedStatus in ['local-only', 'published-github'])
+        && isOptString(data, 'publishedRepoUrl', 512)
+        && isOptString(data, 'publishedAt', 64)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.accountId is string && data.accountId.size() >= 1 && data.accountId.size() <= 160
+        && data.accountLabel is string && data.accountLabel.size() >= 1 && data.accountLabel.size() <= 160
+        && isOptString(data, 'googleSub', 160)
+        && data.originalZipFilename is string && data.originalZipFilename.size() >= 1 && data.originalZipFilename.size() <= 260
+        && data.importedAt is string && data.importedAt.size() >= 1 && data.importedAt.size() <= 64
+        && data.lastVerifiedAt is string && data.lastVerifiedAt.size() >= 1 && data.lastVerifiedAt.size() <= 64
+        && data.framework is string && data.framework.size() >= 1 && data.framework.size() <= 120
+        && data.fileCount is number && data.fileCount >= 0
+        && data.totalSize is number && data.totalSize >= 0
+        && data.contentHash is string && data.contentHash.size() >= 1 && data.contentHash.size() <= 128
+        && data.filePathsSignature is list && data.filePathsSignature.size() <= 500
+        && (data.filePathsSignature.size() == 0 || data.filePathsSignature[0] is string)
+        && data.notes is string && data.notes.size() <= 8000
+        && data.sourceUrl is string && data.sourceUrl.size() <= 1024
+        && data.deploymentUrl is string && data.deploymentUrl.size() <= 1024
+        && isOptString(data, 'linkedRepo', 260)
+        && isOptString(data, 'linkedBranch', 160)
+        && isOptString(data, 'metadataName', 200)
+        && isOptString(data, 'metadataDescription', 2000)
+        && isOptString(data, 'readmePath', 260)
+        && isOptString(data, 'readmePreview', 8000)
+        && isOptString(data, 'manifestPath', 260)
+        && isOptString(data, 'manifestPreview', 4000)
+        && (!('repairsApplied' in data) || (data.repairsApplied is list && data.repairsApplied.size() <= 50 && (data.repairsApplied.size() == 0 || data.repairsApplied[0] is string)))
+        && (!('geminiSummary' in data) || data.geminiSummary is map)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDraftRecord(data, userId, draftId) {
+      return data.keys().hasAll([
+          'draftId',
+          'ownerUid',
+          'projectKey',
+          'baseProjectId',
+          'baseVersionNumber',
+          'baseContentHash',
+          'updatedAtIso',
+          'fileCount',
+          'skippedBinaryOrLarge',
+          'files',
+          'virtualFolders',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'draftId',
+          'ownerUid',
+          'projectKey',
+          'baseProjectId',
+          'baseVersionNumber',
+          'baseContentHash',
+          'updatedAtIso',
+          'fileCount',
+          'skippedBinaryOrLarge',
+          'files',
+          'virtualFolders',
+          'updatedAt'
+        ])
+        && data.draftId == draftId
+        && isValidId(data.draftId)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.projectKey is string && data.projectKey.size() >= 1 && data.projectKey.size() <= 320
+        && data.baseProjectId is string && data.baseProjectId.size() >= 1 && data.baseProjectId.size() <= 180
+        && data.baseVersionNumber is number && data.baseVersionNumber >= 1
+        && data.baseContentHash is string && data.baseContentHash.size() <= 128
+        && data.updatedAtIso is string && data.updatedAtIso.size() >= 1 && data.updatedAtIso.size() <= 64
+        && data.fileCount is number && data.fileCount >= 0
+        && data.skippedBinaryOrLarge is bool
+        && data.files is list && data.files.size() <= 250
+        && (data.files.size() == 0 || data.files[0] is map)
+        && data.virtualFolders is list && data.virtualFolders.size() <= 100
+        && (data.virtualFolders.size() == 0 || data.virtualFolders[0] is string)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMappingRecord(data, userId, mappingId) {
+      return data.keys().hasAll([
+          'mappingId',
+          'ownerUid',
+          'projectKey',
+          'accountId',
+          'accountLabel',
+          'projectName',
+          'sourceUrl',
+          'repo',
+          'branch',
+          'syncStatus',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'mappingId',
+          'ownerUid',
+          'projectKey',
+          'accountId',
+          'accountLabel',
+          'projectName',
+          'sourceUrl',
+          'repo',
+          'branch',
+          'lastRemoteCommitSha',
+          'lastRemoteTreeSha',
+          'lastCheckedAt',
+          'lastPushedCommitSha',
+          'lastPushedAt',
+          'syncStatus',
+          'verifiedSyncedAt',
+          'lastError',
+          'updatedAt'
+        ])
+        && data.mappingId == mappingId
+        && isValidId(data.mappingId)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.projectKey is string && data.projectKey.size() >= 1 && data.projectKey.size() <= 320
+        && data.accountId is string && data.accountId.size() >= 1 && data.accountId.size() <= 160
+        && data.accountLabel is string && data.accountLabel.size() >= 1 && data.accountLabel.size() <= 160
+        && data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 200
+        && data.sourceUrl is string && data.sourceUrl.size() <= 1024
+        && data.repo is string && data.repo.size() >= 1 && data.repo.size() <= 260
+        && data.branch is string && data.branch.size() >= 1 && data.branch.size() <= 160
+        && isOptString(data, 'lastRemoteCommitSha', 128)
+        && isOptString(data, 'lastRemoteTreeSha', 128)
+        && isOptString(data, 'lastCheckedAt', 64)
+        && isOptString(data, 'lastPushedCommitSha', 128)
+        && isOptString(data, 'lastPushedAt', 64)
+        && data.syncStatus in ['linked', 'waiting-ai-studio-pull', 'verified', 'conflict']
+        && isOptString(data, 'verifiedSyncedAt', 64)
+        && isOptString(data, 'lastError', 1000)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidActivityRecord(data, userId, activityId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'timestamp',
+          'accountId',
+          'accountLabel',
+          'projectName',
+          'projectKey',
+          'captureMode',
+          'result',
+          'attempts',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'timestamp',
+          'accountId',
+          'accountLabel',
+          'projectName',
+          'projectKey',
+          'sourceUrl',
+          'captureMode',
+          'action',
+          'result',
+          'versionNumber',
+          'attempts',
+          'reason',
+          'updatedAt'
+        ])
+        && data.id == activityId
+        && isValidId(data.id)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 64
+        && data.accountId is string && data.accountId.size() >= 1 && data.accountId.size() <= 160
+        && data.accountLabel is string && data.accountLabel.size() >= 1 && data.accountLabel.size() <= 160
+        && data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 200
+        && data.projectKey is string && data.projectKey.size() >= 1 && data.projectKey.size() <= 320
+        && isOptString(data, 'sourceUrl', 1024)
+        && data.captureMode is string && data.captureMode.size() >= 1 && data.captureMode.size() <= 64
+        && isOptString(data, 'action', 64)
+        && data.result is string && data.result.size() >= 1 && data.result.size() <= 64
+        && isOptNumber(data, 'versionNumber')
+        && data.attempts is number && data.attempts >= 1
+        && isOptString(data, 'reason', 1000)
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidWorkspacePrefs(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidWorkspacePrefs(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'theme',
+          'defaultAccountId',
+          'refreshIntervalMinutes',
+          'editorTabSize',
+          'autosaveDelayMs',
+          'exportIncludeOlderVersions',
+          'exportIncludeDrafts',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /accounts/{accountId} {
+        allow get: if isOwner(userId) && isValidId(accountId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(accountId) && isValidAccountRecord(incoming(), userId, accountId);
+        allow update: if isOwner(userId)
+          && isValidId(accountId)
+          && isValidAccountRecord(incoming(), userId, accountId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'email',
+            'googleSub',
+            'avatarUrl',
+            'verifiedAt',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(accountId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(projectId) && isValidProjectRecord(incoming(), userId, projectId);
+        allow update: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidProjectRecord(incoming(), userId, projectId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().id == existing().id
+          && incoming().importedAt == existing().importedAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'projectKey',
+            'isLatestVersion',
+            'publishedStatus',
+            'publishedRepoUrl',
+            'publishedAt',
+            'name',
+            'accountId',
+            'accountLabel',
+            'googleSub',
+            'lastVerifiedAt',
+            'notes',
+            'sourceUrl',
+            'deploymentUrl',
+            'linkedRepo',
+            'linkedBranch',
+            'readmePath',
+            'readmePreview',
+            'manifestPath',
+            'manifestPreview',
+            'repairsApplied',
+            'geminiSummary',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /drafts/{draftId} {
+        allow get: if isOwner(userId) && isValidId(draftId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(draftId) && isValidDraftRecord(incoming(), userId, draftId);
+        allow update: if isOwner(userId)
+          && isValidId(draftId)
+          && isValidDraftRecord(incoming(), userId, draftId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().draftId == existing().draftId
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'projectKey',
+            'baseProjectId',
+            'baseVersionNumber',
+            'baseContentHash',
+            'updatedAtIso',
+            'fileCount',
+            'skippedBinaryOrLarge',
+            'files',
+            'virtualFolders',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(draftId);
+      }
+
+      match /githubMappings/{mappingId} {
+        allow get: if isOwner(userId) && isValidId(mappingId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(mappingId) && isValidMappingRecord(incoming(), userId, mappingId);
+        allow update: if isOwner(userId)
+          && isValidId(mappingId)
+          && isValidMappingRecord(incoming(), userId, mappingId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().mappingId == existing().mappingId
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'accountId',
+            'accountLabel',
+            'projectName',
+            'sourceUrl',
+            'repo',
+            'branch',
+            'lastRemoteCommitSha',
+            'lastRemoteTreeSha',
+            'lastCheckedAt',
+            'lastPushedCommitSha',
+            'lastPushedAt',
+            'syncStatus',
+            'verifiedSyncedAt',
+            'lastError',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(mappingId);
+      }
+
+      match /activities/{activityId} {
+        allow get: if isOwner(userId) && isValidId(activityId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(activityId) && isValidActivityRecord(incoming(), userId, activityId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(activityId);
+      }
+    }
+  }
+}
